@@ -34,8 +34,8 @@ $db_tbl_prefix = "mrbs_";
 // connections if you can.
 $db_persist = false;
 
-// default to modern theme
-$theme = "modern";
+// TODO: switch back to the modern theme once it supports MRBS 1.12
+$theme = "default";
 $disable_menu_items_for_non_admins = ["rooms", "user_list"];
 
 /**********

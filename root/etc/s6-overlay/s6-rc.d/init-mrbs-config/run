@@ -72,7 +72,8 @@ fi
 
 # set permissions
 chown -R abc:abc \
-	/config
+	/config \
+	/tmp/simplesamlphp
 
 # set lockfile to avoid DB waits for this specific container
 touch /dbwait.lock

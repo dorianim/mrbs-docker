@@ -1,6 +1,6 @@
 <?php
 
-require '/config/www/config.inc.php';
+require '/app/www/public/config.inc.php';
 
 $config = [
     // This is a authentication source which handles admin authentication.

@@ -4,7 +4,7 @@
  * The configuration of SimpleSAMLphp
  */
 
-require '/config/www/config.inc.php';
+require '/app/www/public/config.inc.php';
 
 $config = [
 
@@ -59,15 +59,14 @@ $config = [
      * - 'certdir': The base directory for certificate and key material.
      * - 'loggingdir': Where to write logs.
      * - 'datadir': Storage of general data.
-     * - 'tempdir': Saving temporary files. SimpleSAMLphp will attempt to create
-     *   this directory if it doesn't exist.
+     * - 'cachedir': Where SimpleSAMLphp can write its cache.
      * When specified as a relative path, this is relative to the SimpleSAMLphp
      * root directory.
      */
     'certdir' => 'cert/',
     'loggingdir' => '/config/log/simplesamlphp',
     'datadir' => 'data/',
-    'tempdir' => '/tmp/simplesamlphp',
+    'cachedir' => '/tmp/simplesamlphp',
 
     /*
      * Some information about the technical persons running this installation.
@@ -143,10 +142,9 @@ $config = [
     'auth.adminpassword' => file_get_contents("/config/keys/secretsalt"),
 
     /*
-     * Set this options to true if you want to require administrator password to access the web interface
-     * or the metadata pages, respectively.
+     * Set this option to true if you want to require administrator password to access the metadata pages.
+     * The admin web interface always requires the administrator password.
      */
-    'admin.protectindexpage' => $auth['saml']['ssp_protect_web_interface'],
     'admin.protectmetadata' => $auth['saml']['ssp_protect_web_interface'],
 
     /*
@@ -432,19 +430,19 @@ $config = [
     'database.persistent' => false,
 
     /*
-     * Database slave configuration is optional as well. If you are only
+     * Database secondary configuration is optional as well. If you are only
      * running a single database server, leave this blank. If you have
-     * a master/slave configuration, you can define as many slave servers
-     * as you want here. Slaves will be picked at random to be queried from.
+     * a primary/secondary configuration, you can define as many secondary servers
+     * as you want here. Secondaries will be picked at random to be queried from.
      *
-     * Configuration options in the slave array are exactly the same as the
-     * options for the master (shown above) with the exception of the table
+     * Configuration options in the secondary array are exactly the same as the
+     * options for the primary (shown above) with the exception of the table
      * prefix and driver options.
      */
-    'database.slaves' => [
+    'database.secondaries' => [
         /*
         [
-            'dsn' => 'mysql:host=myslave;dbname=saml',
+            'dsn' => 'mysql:host=mysecondary;dbname=saml',
             'username' => 'simplesamlphp',
             'password' => 'secret',
             'persistent' => false,
@@ -462,22 +460,9 @@ $config = [
      * Which functionality in SimpleSAMLphp do you want to enable. Normally you would enable only
      * one of the functionalities below, but in some cases you could run multiple functionalities.
      * In example when you are setting up a federation bridge.
-     *
-     * Note that shib13-idp has been deprecated and will be removed in SimpleSAMLphp 2.0.
      */
     'enable.saml20-idp' => false,
-    'enable.shib13-idp' => false,
     'enable.adfs-idp' => false,
-
-    /*
-     * Whether SimpleSAMLphp should sign the response or the assertion in SAML 1.1 authentication
-     * responses.
-     *
-     * The default is to sign the assertion element, but that can be overridden by setting this
-     * option to TRUE. It can also be overridden on a pr. SP basis by adding an option with the
-     * same name to the metadata of the SP.
-     */
-    'shib13.signresponse' => true,
 
 
 
@@ -501,7 +486,8 @@ $config = [
     'module.enable' => [
         'exampleauth' => false,
         'core' => true,
-        'saml' => true
+        'admin' => true,
+        'saml' => true,
     ],
 
 
@@ -591,7 +577,7 @@ $config = [
      * Example:
      *  'session.cookie.samesite' => 'None',
      */
-    'session.cookie.samesite' => ($auth['saml']['ssp_secure_cookie'] && \SimpleSAML\Utils\HTTP::canSetSameSiteNone()) ? 'None' : null,
+    'session.cookie.samesite' => ($auth['saml']['ssp_secure_cookie'] && (new \SimpleSAML\Utils\HTTP())->canSetSameSiteNone()) ? 'None' : null,
 
     /*
      * Options to override the default settings for php sessions.
@@ -819,11 +805,11 @@ $config = [
         'hu',
         'pl',
         'pt',
-        'pt-br',
+        'pt_BR',
         'tr',
         'ja',
         'zh',
-        'zh-tw',
+        'zh_TW',
         'ru',
         'et',
         'he',
@@ -856,7 +842,7 @@ $config = [
     'language.cookie.secure' => true,
     'language.cookie.httponly' => false,
     'language.cookie.lifetime' => (60 * 60 * 24 * 900),
-    'language.cookie.samesite' => \SimpleSAML\Utils\HTTP::canSetSameSiteNone() ? 'None' : null,
+    'language.cookie.samesite' => (new \SimpleSAML\Utils\HTTP())->canSetSameSiteNone() ? 'None' : null,
 
     /**
      * Custom getLanguage function called from SimpleSAML\Locale\Language::getLanguage().
@@ -957,6 +943,13 @@ $config = [
      */
     'assets' => [
         /*
+         * Used to generate cache buster tags. This salt is only used for this purpose.
+         * Leaving the default value in place can allow an attacker the opportunity
+         * to work out the version of SSP you have installed.
+         */
+        'salt' => file_get_contents("/config/keys/secretsalt"),
+
+        /*
          * These settings adjust the caching headers that are sent
          * when serving static resources.
          */
@@ -1029,12 +1022,6 @@ $config = [
 
         // Adopts language from attribute to use in UI
         30 => 'core:LanguageAdaptor',
-
-        45 => [
-            'class' => 'core:StatisticsWithAttribute',
-            'attributename' => 'realm',
-            'type' => 'saml20-idp-SSO',
-        ],
 
         /* When called without parameters, it will fallback to filter attributes 'the old way'
          * by checking the 'attributes' parameter in metadata on IdP hosted and SP remote.
