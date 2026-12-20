@@ -1,9 +1,9 @@
-FROM ghcr.io/linuxserver/baseimage-alpine-nginx:3.24
+FROM ghcr.io/linuxserver/baseimage-alpine-nginx:3.24-1.30.9-r0_8.5.13-r0-ls33
 
 # versions
-ARG MRBS_RELEASE=v1.11.6
-ARG SIMPLESAMLPHP_RELEASE=1.19.9
-ARG MODERN_MRBS_THEME_RELEASE=v0.5.1
+ARG MRBS_RELEASE=v1.14.0
+ARG SIMPLESAMLPHP_RELEASE=2.4.14
+ARG MODERN_MRBS_THEME_RELEASE=v0.6.0
 
 LABEL maintainer="Dorian Zedler <mail@dorian.im>"
 
@@ -56,7 +56,7 @@ RUN \
   mkdir -p /app/www/simplesamlphp && \
   curl -o \
   /tmp/simplesamlphp.tar.gz -L \
-    "https://github.com/simplesamlphp/simplesamlphp/releases/download/v${SIMPLESAMLPHP_RELEASE}/simplesamlphp-${SIMPLESAMLPHP_RELEASE}.tar.gz" && \
+    "https://github.com/simplesamlphp/simplesamlphp/releases/download/v${SIMPLESAMLPHP_RELEASE}/simplesamlphp-${SIMPLESAMLPHP_RELEASE}-slim.tar.gz" && \
   echo "**** extract simplesamlphp ****" && \
   tar -C /app/www/simplesamlphp --strip-components=1 -zxvf /tmp/simplesamlphp.tar.gz && \
   echo "**** cleanup ****" && \
