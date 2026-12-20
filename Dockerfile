@@ -3,7 +3,7 @@ FROM ghcr.io/linuxserver/baseimage-alpine-nginx:3.24
 # versions
 ARG MRBS_RELEASE=v1.14.0
 ARG SIMPLESAMLPHP_RELEASE=2.4.14
-ARG MODERN_MRBS_THEME_RELEASE=v0.5.1
+ARG MODERN_MRBS_THEME_RELEASE=v0.6.0
 
 LABEL maintainer="Dorian Zedler <mail@dorian.im>"
 
