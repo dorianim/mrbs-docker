@@ -80,6 +80,37 @@ This is a docker container for the [Meeting room booking system](https://github.
 5. Done! You can reach your mrbs-docker on `localhost:5080`
 6. Adjust your `config.inc.php` in `/opt/mrbs-docker/config/mrbs/www/config.inc.php`
 
+# Docker secrets
+
+Instead of passing secrets like `DB_PASS` as plain environment variables, you can load them from files, e.g. [Docker secrets](https://docs.docker.com/compose/how-tos/use-secrets/).
+To do so, prefix the variable name with `FILE__` and set it to the path of the file. This works for every environment variable.
+
+For example, to load the database password from a secret:
+
+```yaml
+services:
+  mrbs:
+    image: dorianim/mrbs
+    environment:
+      # ...
+      - FILE__DB_PASS=/run/secrets/db_pass
+    secrets:
+      - db_pass
+  mrbs-db:
+    image: mariadb:latest
+    environment:
+      # ...
+      - MYSQL_PASSWORD_FILE=/run/secrets/db_pass
+    secrets:
+      - db_pass
+
+secrets:
+  db_pass:
+    file: ./db_pass.txt
+```
+
+PLEASE NOTE: The content of the file is used as-is, so make sure it does not end with a newline, e.g. by creating it with `printf 'my-password' > db_pass.txt` instead of `echo`.
+
 # Updating
 
 To update, just go to your installation folder and pull
