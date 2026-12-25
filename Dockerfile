@@ -1,7 +1,7 @@
 FROM ghcr.io/linuxserver/baseimage-alpine-nginx:3.24-1.30.9-r0_8.5.13-r0-ls33
 
 # versions
-ARG MRBS_RELEASE=v1.14.0
+ARG MRBS_RELEASE=v1.14.2
 ARG SIMPLESAMLPHP_RELEASE=2.4.14
 ARG MODERN_MRBS_THEME_RELEASE=v0.6.0
 
