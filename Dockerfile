@@ -1,9 +1,9 @@
-FROM ghcr.io/linuxserver/baseimage-alpine-nginx:3.24-1.30.9-r0_8.5.13-r0-ls33
+FROM ghcr.io/linuxserver/baseimage-alpine-nginx:3.24-1.30.9-r0_8.5.13-r0-ls35
 
 # versions
-ARG MRBS_RELEASE=v1.14.2
+ARG MRBS_RELEASE=v1.14.4
 ARG SIMPLESAMLPHP_RELEASE=2.4.14
-ARG MODERN_MRBS_THEME_RELEASE=v0.6.1
+ARG MODERN_MRBS_THEME_RELEASE=v0.6.2
 
 LABEL maintainer="Dorian Zedler <mail@dorian.im>"
 
